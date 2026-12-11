@@ -168,7 +168,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     exit();
 }
 
-// Jika bukan POST
 header("Location: index.php");
 exit();
 ?>

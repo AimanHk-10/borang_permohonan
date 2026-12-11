@@ -6,7 +6,7 @@
 
     <title>Borang Permohonan Kelab Bola PTSS</title>
 
-    <!-- Bootstrap -->
+    //Bootstrap
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 
@@ -31,7 +31,7 @@
 
     </div>
 
-    <!-- Tajuk borang -->
+    //tajuk borang
     <div class="card shadow">
         <div class="card-body p-4">
 
@@ -58,12 +58,12 @@
                 </div>
             <?php } ?>
 
-            <!-- Borang permohonan -->
+            //Borang permohonan
             <form action="proses.php" method="POST">
 
                 <h6 class="bg-light p-2">A. MAKLUMAT PEMOHON</h6>
 
-                <!-- Nama -->
+                //Nama
                 <div class="mb-3">
                     <label class="form-label">
                         Nama Penuh <span class="text-danger">*</span>
@@ -79,7 +79,7 @@
                     <?php } ?>
                 </div>
 
-                <!-- Matrik -->
+                //Matrik 
                 <div class="mb-3">
                     <label class="form-label">
                         Nombor Matrik <span class="text-danger">*</span>
@@ -95,7 +95,7 @@
                     <?php } ?>
                 </div>
 
-                <!-- Jabatan -->
+                //Jabatan
                 <div class="mb-3">
                     <label class="form-label">
                         Jabatan <span class="text-danger">*</span>
@@ -123,7 +123,7 @@
                     <?php } ?>
                 </div>
 
-                <!-- Semester -->
+                //Semester
                 <div class="mb-3">
                     <label class="form-label">
                         Semester <span class="text-danger">*</span>
@@ -147,7 +147,7 @@
                     <?php } ?>
                 </div>
 
-                <!-- Telefon -->
+                //Telefon
                 <div class="mb-3">
                     <label class="form-label">
                         Nombor Telefon <span class="text-danger">*</span>
@@ -165,7 +165,7 @@
 
                 <h6 class="bg-light p-2">B. MAKLUMAT SUKAN</h6>
 
-                <!-- Posisi -->
+                //Posisi
                 <div class="mb-3">
                     <label class="form-label">
                         Posisi Pilihan <span class="text-danger">*</span>
@@ -193,7 +193,7 @@
                     <?php } ?>
                 </div>
 
-                <!-- Sebab -->
+                //Sebab 
                 <div class="mb-3">
                     <label class="form-label">
                         Sebab Menyertai Kelab <span class="text-danger">*</span>
@@ -210,7 +210,7 @@
                     <?php } ?>
                 </div>
 
-                <!-- Button Submit -->
+                //Button Submit
                 <div class="d-grid mt-4">
                     <button type="submit" name="hantar" class="btn btn-primary">
                         Submit

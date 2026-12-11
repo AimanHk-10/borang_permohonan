@@ -18,7 +18,6 @@ unset($_SESSION['old']);
 $papar = $_GET['papar'] ?? '';
 $data = [];
 
-// Paparan SESSION
 if ($papar == 'session') {
     $data = $_SESSION['permohonan'] ?? [];
 }
