@@ -1,4 +1,7 @@
 <?php
+
+// Session
+session_set_cookie_params(0);
 session_start();
 
 // Sambungan database
@@ -8,16 +11,18 @@ if (!$conn) {
     die("Sambungan database gagal: " . mysqli_connect_error());
 }
 
+mysqli_set_charset($conn, "utf8mb4");
+
 // Pastikan borang dihantar
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     // Ambil data daripada borang
     $nama = trim($_POST['nama'] ?? '');
     $matrik = trim($_POST['matrik'] ?? '');
-    $jabatan = $_POST['jabatan'] ?? '';
-    $semester = $_POST['semester'] ?? '';
+    $jabatan = trim($_POST['jabatan'] ?? '');
+    $semester = trim($_POST['semester'] ?? '');
     $telefon = trim($_POST['telefon'] ?? '');
-    $posisi = $_POST['posisi'] ?? '';
+    $posisi = trim($_POST['posisi'] ?? '');
     $sebab = trim($_POST['sebab'] ?? '');
 
     // Simpan data dalam array
@@ -44,10 +49,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     if ($jabatan == '') {
         $errors['jabatan'] = "Sila pilih jabatan.";
+    } elseif (!in_array($jabatan, ['JTMK', 'JKE', 'JKM', 'JP', 'JPH'], true)) {
+        $errors['jabatan'] = "Jabatan tidak sah.";
     }
 
     if ($semester == '') {
         $errors['semester'] = "Sila pilih semester.";
+    } elseif (!in_array($semester, ['1', '2', '3', '4', '5'], true)) {
+        $errors['semester'] = "Semester tidak sah.";
     }
 
     if ($telefon == '') {
@@ -58,6 +67,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     if ($posisi == '') {
         $errors['posisi'] = "Sila pilih posisi.";
+    } elseif (!in_array($posisi, ['Penjaga Gol', 'Pertahanan', 'Tengah', 'Penyerang'], true)) {
+        $errors['posisi'] = "Posisi tidak sah.";
     }
 
     if ($sebab == '') {
@@ -70,8 +81,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $_SESSION['errors'] = $errors;
         $_SESSION['old'] = $data;
 
+        mysqli_close($conn);
+
         header("Location: index.php");
         exit();
+
     }
 
     // Simpan data dalam SESSION
@@ -80,62 +94,19 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Simpan data dalam COOKIES selama 2 minit
     setcookie(
         "permohonan",
-        json_encode($data),
+        json_encode($data, JSON_UNESCAPED_UNICODE),
         time() + 120,
         "/"
     );
 
-    // Semak rekod dalam MySQL
-    $check = mysqli_query(
-        $conn,
-        "SELECT id FROM permohonan_kelab ORDER BY id ASC LIMIT 1"
-    );
+    // Simpan data dalam MYSQL
+    $sql = "INSERT INTO permohonan_kelab
+            (nama, matrik, jabatan, semester, telefon, posisi, sebab)
+            VALUES (?, ?, ?, ?, ?, ?, ?)";
 
-    if (!$check) {
-        die("Ralat MySQL: " . mysqli_error($conn));
-    }
+    $stmt = mysqli_prepare($conn, $sql);
 
-    // Jika rekod sudah wujud, UPDATE
-    if (mysqli_num_rows($check) > 0) {
-
-        $row = mysqli_fetch_assoc($check);
-        $id = $row['id'];
-
-        $sql = "UPDATE permohonan_kelab SET
-                nama = ?,
-                matrik = ?,
-                jabatan = ?,
-                semester = ?,
-                telefon = ?,
-                posisi = ?,
-                sebab = ?
-                WHERE id = ?";
-
-        $stmt = mysqli_prepare($conn, $sql);
-
-        mysqli_stmt_bind_param(
-            $stmt,
-            "sssssssi",
-            $nama,
-            $matrik,
-            $jabatan,
-            $semester,
-            $telefon,
-            $posisi,
-            $sebab,
-            $id
-        );
-
-        $success = mysqli_stmt_execute($stmt);
-
-    } else {
-
-        // Jika kali pertama, INSERT
-        $sql = "INSERT INTO permohonan_kelab
-                (nama, matrik, jabatan, semester, telefon, posisi, sebab)
-                VALUES (?, ?, ?, ?, ?, ?, ?)";
-
-        $stmt = mysqli_prepare($conn, $sql);
+    if ($stmt) {
 
         mysqli_stmt_bind_param(
             $stmt,
@@ -150,24 +121,39 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         );
 
         $success = mysqli_stmt_execute($stmt);
+
+        mysqli_stmt_close($stmt);
+
+    } else {
+
+        $success = false;
+
     }
 
     // Mesej selepas proses
     if ($success) {
+
         $_SESSION['message'] = "Permohonan berjaya disimpan!";
+
     } else {
-        $_SESSION['message'] = "Permohonan gagal disimpan.";
+
+        $_SESSION['message'] = "Permohonan gagal disimpan dalam MySQL.";
+
     }
 
-    // Tutup statement dan database
-    mysqli_stmt_close($stmt);
+    // Tutup database
     mysqli_close($conn);
 
-    // Kembali ke index.php
+    // Redirect kembali ke index.php
     header("Location: index.php");
     exit();
+
 }
+
+// Jika bukan POST
+mysqli_close($conn);
 
 header("Location: index.php");
 exit();
+
 ?>
