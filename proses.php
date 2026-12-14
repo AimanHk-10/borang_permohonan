@@ -1,7 +1,6 @@
 <?php
 session_start();
 
-// Sambungan database
 $conn = mysqli_connect("localhost", "root", "", "kelab_bola_ptss");
 
 if (!$conn) {

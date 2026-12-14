@@ -181,7 +181,7 @@
                             <?php endif; ?>
                         </div>
 
-                        <!-- Button Submit -->
+                        <!-- Button submit -->
                         <button type="submit" class="btn btn-primary w-100">
                             Submit
                         </button>
