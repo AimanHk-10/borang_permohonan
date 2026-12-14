@@ -1,96 +1,53 @@
 <?php
-
-// Session
-session_set_cookie_params(0);
 session_start();
 
 // Sambungan database
 $conn = mysqli_connect("localhost", "root", "", "kelab_bola_ptss");
 
-// Semak sambungan database
 if (!$conn) {
     die("Sambungan database gagal: " . mysqli_connect_error());
 }
 
-mysqli_set_charset($conn, "utf8mb4");
+// Data asal
+$data = [
+    'nama' => '',
+    'matrik' => '',
+    'jabatan' => '',
+    'semester' => '',
+    'telefon' => '',
+    'posisi' => '',
+    'sebab' => ''
+];
 
-// Ambil mesej dan ralat
-$message = $_SESSION['message'] ?? '';
-$errors = $_SESSION['errors'] ?? [];
-$old = $_SESSION['old'] ?? [];
+// Pilihan sumber data
+$sumber = $_GET['sumber'] ?? 'session';
 
-// Padam mesej selepas dibaca
-unset($_SESSION['message']);
-unset($_SESSION['errors']);
-unset($_SESSION['old']);
-
-// Jenis paparan
-$papar = $_GET['papar'] ?? '';
-
-$data = [];
-$senaraiPermohonan = [];
-$mysqlError = '';
-
-// Paparan selepas Submit
-if ($papar == '') {
-
-    $data = $_SESSION['permohonan'] ?? [];
-
+// Paparkan data Session
+if ($sumber === 'session') {
+    $data = $_SESSION['form_data'] ?? $data;
 }
 
-// Paparan Session
-elseif ($papar == 'session') {
-
-    $data = $_SESSION['permohonan'] ?? [];
-
-}
-
-// Paparan Cookies
-elseif ($papar == 'cookies') {
-
-    if (isset($_COOKIE['permohonan'])) {
-
-        $cookieData = json_decode($_COOKIE['permohonan'], true);
-
-        if (is_array($cookieData)) {
-            $data = $cookieData;
-        }
-
+// Paparkan data Cookies
+elseif ($sumber === 'cookies') {
+    foreach ($data as $key => $value) {
+        $data[$key] = $_COOKIE[$key] ?? '';
     }
-
 }
 
-// Paparan MySQL
-elseif ($papar == 'mysql') {
+// Paparkan data MySQL
+elseif ($sumber === 'mysql') {
 
-    $sql = mysqli_query(
-        $conn,
-        "SELECT * FROM permohonan_kelab ORDER BY id DESC"
-    );
+    $sql = "SELECT * FROM permohonan_kelab ORDER BY id DESC LIMIT 1";
+    $result = mysqli_query($conn, $sql);
 
-    if ($sql) {
-
-        while ($row = mysqli_fetch_assoc($sql)) {
-            $senaraiPermohonan[] = $row;
-        }
-
-    } else {
-
-        $mysqlError = "Ralat MySQL: " . mysqli_error($conn);
-
+    if ($result && mysqli_num_rows($result) > 0) {
+        $data = mysqli_fetch_assoc($result);
     }
-
 }
 
-// Jika terdapat ralat validasi, paparkan data lama
-if (!empty($old)) {
-    $data = $old;
-}
+// Ambil mesej ralat
+$errors = $_SESSION['form_errors'] ?? [];
+unset($_SESSION['form_errors']);
 
 // Panggil fail paparan
-require __DIR__ . '/borang.view.php';
-
-// Tutup database
-mysqli_close($conn);
-
-?>
+require 'borang.view.php';
