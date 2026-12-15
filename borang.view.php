@@ -86,7 +86,7 @@
                             <?php endif; ?>
                         </div>
 
-                        <!-- jabatan -->
+                        <!-- Jabatan -->
                         <div class="mb-3">
                             <label for="jabatan" class="form-label">
                                 Jabatan <span class="text-danger">*</span>
