@@ -23,11 +23,13 @@ $sumber = $_GET['sumber'] ?? 'session';
 
 // Paparkan data Session
 if ($sumber === 'session') {
+
     $data = $_SESSION['form_data'] ?? $data;
 }
 
 // Paparkan data Cookies
 elseif ($sumber === 'cookies') {
+
     foreach ($data as $key => $value) {
         $data[$key] = $_COOKIE[$key] ?? '';
     }
@@ -36,10 +38,14 @@ elseif ($sumber === 'cookies') {
 // Paparkan data MySQL
 elseif ($sumber === 'mysql') {
 
-    $sql = "SELECT * FROM permohonan_kelab ORDER BY id DESC LIMIT 1";
+    $sql = "SELECT * FROM permohonan_kelab LIMIT 1";
     $result = mysqli_query($conn, $sql);
 
-    if ($result && mysqli_num_rows($result) > 0) {
+    if (!$result) {
+        die("Ralat MySQL: " . mysqli_error($conn));
+    }
+
+    if (mysqli_num_rows($result) > 0) {
         $data = mysqli_fetch_assoc($result);
     }
 }

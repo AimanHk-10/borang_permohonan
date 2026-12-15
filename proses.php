@@ -1,6 +1,7 @@
 <?php
 session_start();
 
+// Sambungan database
 $conn = mysqli_connect("localhost", "root", "", "kelab_bola_ptss");
 
 if (!$conn) {
@@ -64,26 +65,27 @@ $_SESSION['form_data'] = $data;
 
 // Simpan dalam Cookies selama 2 minit
 foreach ($data as $key => $value) {
-   setcookie($key, $value, time() + 120, "/");
+    setcookie($key, $value, time() + 120, "/");
 }
 
-// Semak nombor matrik dalam MySQL
-$check = mysqli_prepare(
+// Semak sama ada rekod sudah wujud
+$check = mysqli_query(
     $conn,
-    "SELECT id FROM permohonan_kelab WHERE matrik = ? LIMIT 1"
+    "SELECT id FROM permohonan_kelab LIMIT 1"
 );
 
-mysqli_stmt_bind_param($check, "s", $data['matrik']);
-mysqli_stmt_execute($check);
+if (!$check) {
+    die("Ralat semakan MySQL: " . mysqli_error($conn));
+}
 
-$result = mysqli_stmt_get_result($check);
-$row = mysqli_fetch_assoc($result);
+$row = mysqli_fetch_assoc($check);
 
 // Jika rekod sudah wujud, UPDATE
 if ($row) {
 
     $sql = "UPDATE permohonan_kelab SET
             nama = ?,
+            matrik = ?,
             jabatan = ?,
             semester = ?,
             telefon = ?,
@@ -95,8 +97,9 @@ if ($row) {
 
     mysqli_stmt_bind_param(
         $stmt,
-        "ssssssi",
+        "sssssssi",
         $data['nama'],
+        $data['matrik'],
         $data['jabatan'],
         $data['semester'],
         $data['telefon'],
@@ -107,7 +110,7 @@ if ($row) {
 
 } else {
 
-    // Jika rekod belum wujud, INSERT
+    // Jika belum ada rekod, INSERT
     $sql = "INSERT INTO permohonan_kelab
             (nama, matrik, jabatan, semester, telefon, posisi, sebab)
             VALUES (?, ?, ?, ?, ?, ?, ?)";
